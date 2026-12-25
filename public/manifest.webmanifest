@@ -1,0 +1,11 @@
+{
+  "name": "VANTAGE — Aim Trainer",
+  "short_name": "Vantage",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0c0d",
+  "theme_color": "#0b0c0d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

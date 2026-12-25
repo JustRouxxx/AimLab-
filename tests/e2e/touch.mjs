@@ -1,0 +1,44 @@
+import { check, launch, open, ready } from './helpers.mjs';
+
+/** Téléphone en paysage : tout se fait au doigt. */
+const browser = await launch();
+const page = await open(browser, { context: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } });
+const cdp = await page.context().newCDPSession(page);
+const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
+const eng = (f) => page.evaluate(f);
+
+const wide = await eng(() => document.documentElement.scrollWidth <= innerWidth);
+check(wide, 'l’accueil ne déborde pas en largeur');
+await page.getByRole('button', { name: 'Play', exact: true }).tap();
+await page.waitForTimeout(300);
+await page.screenshot({ path: 'docs/screenshots/mobile-menu.jpg', type: 'jpeg', quality: 86 });
+await page.getByRole('button', { name: 'Lancer l’entraînement' }).tap();
+await ready(page);
+await page.getByRole('button', { name: 'Commencer' }).tap();
+await page.waitForFunction(() => window.__engine.status === 'running');
+await touch('touchStart', [[150, 260, 1]]);
+await touch('touchMove', [[150, 200, 1]]);
+await page.waitForTimeout(700);
+check((await eng(() => window.__engine.move.speed)) > 2, 'le joystick gauche déplace');
+await page.screenshot({ path: 'docs/screenshots/mobile-jeu.jpg', type: 'jpeg', quality: 86 });
+await touch('touchEnd', []);
+const yaw = await eng(() => window.__engine.cam.yaw);
+await touch('touchStart', [[600, 120, 2]]);
+await touch('touchMove', [[660, 120, 2]]);
+await page.waitForTimeout(250);
+await touch('touchEnd', []);
+check((await eng(() => window.__engine.cam.yaw)) < yaw - 0.05, 'glisser à droite tourne la caméra');
+const fire = await page.getByRole('button', { name: 'Tirer' }).boundingBox();
+await touch('touchStart', [[fire.x + 30, fire.y + 30, 3]]);
+await page.waitForTimeout(500);
+await touch('touchEnd', []);
+check((await eng(() => window.__engine.tracker.shots)) > 0, 'le bouton Tirer tire');
+await page.getByRole('button', { name: 'Pause' }).tap();
+await page.waitForTimeout(200);
+check(await page.getByRole('button', { name: 'Reprendre' }).isVisible(), 'le bouton Pause met en pause');
+await eng(() => document.fullscreenElement && document.exitFullscreen());
+await page.waitForTimeout(400);
+await page.setViewportSize({ width: 390, height: 844 });
+check(await page.getByText('Tournez l’appareil').isVisible(), 'le mode portrait demande de tourner l’appareil');
+check(page.errors.length === 0, `aucune erreur console ${page.errors.join(' / ')}`);
+await browser.close();

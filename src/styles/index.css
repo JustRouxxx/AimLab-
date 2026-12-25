@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
+  --color-ink: #0b0c0d;
+  --color-panel: #121416;
+  --color-raised: #1a1d20;
+  --color-line: #2a2e32;
+  --color-text: #f1f3f4;
+  --color-dim: #a4abb0;
+  --color-faint: #7b8389;
+  --color-accent: var(--accent);
+  --breakpoint-tv: 1700px;
+}
+
+:root {
+  --accent: #e5383b;
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Lecture à distance, sur un téléviseur. */
+html[data-tv] {
+  font-size: clamp(16px, 1.05vw, 24px);
+}
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+#root {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Titrage condensé : la voix de l'interface. */
+.display {
+  font-stretch: 68%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 0.92;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  font-stretch: 80%;
+  font-weight: 700;
+}
+
+:focus {
+  outline: none;
+}
+:focus-visible,
+[data-pad] :focus {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+.scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4045 transparent;
+}
+
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-text) var(--fill, 0%), #33393e var(--fill, 0%));
+}
+input[type='range']::-moz-range-track {
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-text) var(--fill, 0%), #33393e var(--fill, 0%));
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 22px;
+  margin-top: -9px;
+  background: var(--color-text);
+}
+input[type='range']::-moz-range-thumb {
+  width: 10px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-text);
+}
+input[type='range']:focus {
+  outline-offset: 0;
+}
+
+/* Marqueur d'impact, animé sans passer par React. */
+.hitmarker {
+  opacity: 0;
+}
+.hitmarker[data-on] {
+  animation: hit 0.17s ease-out;
+}
+@keyframes hit {
+  0% { opacity: 1; transform: scale(1.25); }
+  40% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.notify {
+  opacity: 0;
+}
+.notify[data-on] {
+  animation: notify 0.95s ease-out;
+}
+@keyframes notify {
+  0% { opacity: 0; transform: translateY(6px); }
+  10%, 65% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: 0.01ms !important;
+  }
+}
