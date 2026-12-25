@@ -63,6 +63,7 @@ export class InputManager {
   private stick = { x: 0, y: 0 };
   private readonly off: (() => void)[] = [];
   private enabled = false;
+  private freshLock = false;
 
   constructor(
     private el: HTMLElement,
@@ -86,10 +87,17 @@ export class InputManager {
     });
     on(window, 'keyup', (e: KeyboardEvent) => this.keys.delete(e.code));
     on(window, 'blur', () => this.clear());
+    on(document, 'pointerlockchange', () => {
+      this.freshLock = document.pointerLockElement === this.el;
+    });
     on(document, 'mousemove', (e: MouseEvent) => {
       if (!this.enabled || document.pointerLockElement !== this.el) return;
-      // Certains navigateurs émettent un saut aberrant à la capture du pointeur.
-      if (Math.abs(e.movementX) > 1500 || Math.abs(e.movementY) > 1500) return;
+      // Un saut parasite peut suivre la capture du pointeur : seul ce premier
+      // événement est filtré. Ensuite tout compte, même un flick très rapide.
+      if (this.freshLock) {
+        this.freshLock = false;
+        if (Math.hypot(e.movementX, e.movementY) > 200) return;
+      }
       this.kind = 'mouse';
       this.mdx += e.movementX;
       this.mdy += e.movementY;

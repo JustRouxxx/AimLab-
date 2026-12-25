@@ -64,6 +64,18 @@ check((await page.evaluate(() => window.__engine.move.tuning.runSpeed)) === 7, '
 await page.getByRole('button', { name: 'Fermer' }).click();
 await page.getByRole('button', { name: 'Commencer' }).click();
 await page.waitForFunction(() => window.__engine.status === 'running');
+// Un flick de 10 000 counts en un seul événement doit passer en entier.
+const turned = await page.evaluate(async () => {
+  const e = window.__engine;
+  const move = (movementX) => document.dispatchEvent(new MouseEvent('mousemove', { movementX }));
+  move(1);
+  await new Promise((r) => setTimeout(r, 400));
+  const from = e.cam.yaw;
+  move(10000);
+  await new Promise((r) => setTimeout(r, 400));
+  return ((from - e.cam.yaw) * 180) / Math.PI;
+});
+check(Math.abs(turned - 10000 * 0.0066 * 5.3) < 0.1, `un flick extrême n’est pas tronqué (${turned.toFixed(1)}°)`);
 const cost = await page.evaluate(() => {
   const e = window.__engine;
   cancelAnimationFrame(e.raf);
